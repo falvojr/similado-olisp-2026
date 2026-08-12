@@ -465,31 +465,13 @@
   .regulamento-lista li:last-child{margin-bottom:0;}
 
   /* --------------------------------------------------------------------- desktop
-     No celular tudo empilha. A partir de 900px a coluna única desperdiça a tela,
-     mas o texto não pode esticar: linha longa demais atrapalha justo a leitura
-     que o app treina. Então a largura extra vira colunas, não linhas maiores. */
+     Coluna única também no desktop: espalhar em duas colunas deixava buracos, e
+     esticar o texto atrapalharia justo a leitura que o app treina. A largura extra
+     serve só pra fechar as 7 conquistas numa linha. */
   @media (min-width:900px){
-    .app{max-width:1060px;padding:40px 28px 90px;}
-
-    /* telas de leitura corrida seguem numa medida confortável */
-    .tela-simples{max-width:660px;margin:0 auto;}
-    .tela > h1,.tela > .lead,.tela > .rodape-nota{max-width:64ch;}
-
-    .duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;}
-    .duas-colunas > *{margin-top:0;}
-    .duas-colunas .painel,.duas-colunas .progresso,.duas-colunas .modo-card{margin-top:0;}
-
-    /* o ganho principal: texto de um lado, pergunta do outro, sem rolar entre os dois */
-    .quiz-corpo{display:flex;gap:26px;align-items:flex-start;}
-    .quiz-texto{
-      flex:1 1 54%;min-width:0;position:sticky;top:76px;
-      max-height:calc(100vh - 104px);overflow-y:auto;
-    }
-    .quiz-texto .text-card{margin-bottom:0;}
-    .quiz-pergunta{flex:1 1 46%;min-width:0;}
-
-    /* botões de largura total ficam desproporcionais em tela larga */
-    .acoes,.tela > .btn,.tela > .link-editar{max-width:440px;margin-left:auto;margin-right:auto;}
-    .conquistas{grid-template-columns:repeat(4,1fr);}  /* 7 medalhas: 4+3 fecha melhor que 5+2 */
-    .gab-enunciado,.gab-comentario{max-width:70ch;}
+    .app{max-width:700px;padding:40px 24px 90px;}
+    .conquistas{grid-template-columns:repeat(7,1fr);}
+    .conquista-nome{font-size:.64rem;}
+    /* telas de leitura corrida numa medida um pouco mais apertada */
+    .tela-simples{max-width:620px;margin:0 auto;}
   }
