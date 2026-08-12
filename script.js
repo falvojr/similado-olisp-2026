@@ -22,9 +22,10 @@ const MODOS = {
 const REGRA_DESBLOQUEIO = { treinos:5, media:8 };
 
 // Aparece no fim da tela inicial. Troque à vontade; {nome} vira o nome salvo.
-const RECADO_DO_TIO = '{nome}, montei esse treino pensando no jeito que você estuda. ' +
-  'Não existe nota ruim aqui: cada erro que aparecer no gabarito é uma questão a menos pra errar no dia 27. ' +
-  'Tô torcendo por você. 💜';
+// O afeto fica aqui: o rodapé logo abaixo é só o aviso técnico, pra um não repetir o outro.
+const RECADO_DO_TIO = '{nome}, aqui pode errar à vontade. ' +
+  'Cada questão que você errar hoje é uma que não vai te pegar no dia 27. ' +
+  'Esse é o lugar de errar em paz.';
 
 // Medalhas calculadas do histórico dela. As duas últimas só saem no Modo Prova, de propósito.
 const CONQUISTAS = [
@@ -539,7 +540,7 @@ function renderInicio(){
         <span class="recado-icone">💜</span>
         <p class="recado-texto">${RECADO_DO_TIO.replace('{nome}', escapeHtml(nomeCurto()))}</p>
       </div>
-      <p class="rodape-nota">Feito com carinho para a Maria Eduarda. Todos os textos são originais, escritos para treinar. Sem relação oficial com a SEDUC-SP.</p>
+      <p class="rodape-nota">Textos originais, escritos para treinar. Sem relação oficial com a SEDUC-SP.</p>
     </div>`;
 }
 
