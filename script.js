@@ -884,7 +884,11 @@ app.addEventListener('click', (e)=>{
   if(!el) return;
   const action = el.dataset.action;
 
-  if(action === 'iniciar-treino'){
+  if(action === 'recarregar'){
+    // a query nova força o navegador a buscar o index.html em vez de servir o do cache
+    location.replace(location.pathname + '?atualizado=' + Date.now());
+    return;
+  } else if(action === 'iniciar-treino'){
     iniciar('treino');
   } else if(action === 'briefing-prova'){
     state.screen = 'briefing';
@@ -943,7 +947,28 @@ app.addEventListener('click', (e)=>{
   render();
 });
 
+// O index.html pode vir do cache sem os <script> dos bancos, se o navegador tiver uma
+// cópia antiga dele. Aí o app carregaria pela metade e falharia calado no primeiro clique.
+function bancosCarregados(){
+  return typeof BANCO !== 'undefined' && typeof DICAS !== 'undefined' &&
+         typeof BANCO_PROVA !== 'undefined' && typeof BLUEPRINT_PROVA !== 'undefined';
+}
+function renderRecarregar(){
+  return `
+    <div class="tela tela-simples">
+      <p class="eyebrow">Quase lá</p>
+      <h1>Precisa atualizar a página 🔄</h1>
+      <p class="lead">Seu navegador guardou uma versão antiga do treino e faltou carregar uma parte.
+      É só atualizar que tudo volta ao normal. Seu histórico continua salvo. 😉</p>
+      <button class="btn btn-primary" data-action="recarregar">Atualizar agora</button>
+    </div>`;
+}
+
 function iniciarApp(){
+  if(!bancosCarregados()){
+    app.innerHTML = renderRecarregar();
+    return;
+  }
   if(!lerNome()){
     state.nomeTemp = 'Maria Eduarda';
     state.screen = 'personalizar';
