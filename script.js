@@ -23,9 +23,9 @@ const REGRA_DESBLOQUEIO = { treinos:5, media:8 };
 
 // Aparece no fim da tela inicial. Troque à vontade; {nome} vira o nome salvo.
 // O afeto fica aqui: o rodapé logo abaixo é só o aviso técnico, pra um não repetir o outro.
-const RECADO_DO_TIO = '{nome}, aqui pode errar à vontade. ' +
-  'Cada questão que você errar hoje é uma que não vai te pegar no dia 27. ' +
-  'Esse é o lugar de errar em paz.';
+const RECADO_DO_TIO = '{nome}, a gente tem um orgulho enorme de você. ' +
+  'E guarda bem isso: quando você foca e se concentra, você conquista o que quiser na vida. ' +
+  'Essa prova aqui é só o começo.';
 
 // Medalhas calculadas do histórico dela. As duas últimas só saem no Modo Prova, de propósito.
 const CONQUISTAS = [
