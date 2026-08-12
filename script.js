@@ -21,6 +21,22 @@ const MODOS = {
 // O Modo Prova abre quando o treino já virou rotina: sem isso, o formato completo assusta.
 const REGRA_DESBLOQUEIO = { treinos:5, media:8 };
 
+// Aparece no fim da tela inicial. Troque à vontade; {nome} vira o nome salvo.
+const RECADO_DO_TIO = '{nome}, montei esse treino pensando no jeito que você estuda. ' +
+  'Não existe nota ruim aqui: cada erro que aparecer no gabarito é uma questão a menos pra errar no dia 27. ' +
+  'Tô torcendo por você. 💜';
+
+// Medalhas calculadas do histórico dela. As duas últimas só saem no Modo Prova, de propósito.
+const CONQUISTAS = [
+  { icone:'🌱', nome:'Primeiro treino', comoGanha:'Fazer o primeiro treino',        ganhou:d => d.treinos >= 1 },
+  { icone:'🔥', nome:'5 treinos',       comoGanha:'Chegar a 5 treinos',             ganhou:d => d.treinos >= 5 },
+  { icone:'💯', nome:'Nota cheia',      comoGanha:'Acertar um treino inteiro',      ganhou:d => d.perfeitos >= 1 },
+  { icone:'📈', nome:'Média 8+',        comoGanha:'Manter média 8',                 ganhou:d => d.media >= 8 },
+  { icone:'⚡', nome:'Raio',            comoGanha:'Treino em 1 min',                ganhou:d => d.melhorTempo !== null && d.melhorTempo < 60 },
+  { icone:'🚀', nome:'Prova completa',  comoGanha:'Fazer uma prova',                ganhou:d => d.provas >= 1 },
+  { icone:'🏅', nome:'Nível medalha',   comoGanha:'18+ na prova',                   ganhou:d => d.melhorProva >= 18 }
+];
+
 // Tentativas que a Maria Eduarda já fez e ficaram salvas no Supabase. Ficam aqui para o
 // histórico e as conquistas dela aparecerem em qualquer aparelho, já que a página grava
 // no banco mas não lê de volta (não existe policy de leitura para o anon, de propósito).
@@ -106,13 +122,30 @@ function resumoDesempenho(){
   const h = historicoCompleto();
   const acertos  = h.reduce((s,r) => s + r.acertos, 0);
   const questoes = h.reduce((s,r) => s + r.total, 0);
+  const treinos  = h.filter(r => r.modo !== 'prova');
+  const provas   = h.filter(r => r.modo === 'prova');
+  const tempos   = treinos.map(r => r.tempoSegundos).filter(t => typeof t === 'number');
   return {
     treinos: h.length,
     acertos, questoes,
     media: questoes ? (acertos / questoes) * 10 : 0,
     perfeitos: h.filter(r => r.acertos === r.total).length,
-    provas: h.filter(r => r.modo === 'prova').length
+    provas: provas.length,
+    melhorTempo: tempos.length ? Math.min(...tempos) : null,
+    melhorProva: provas.length ? Math.max(...provas.map(r => r.acertos)) : 0
   };
+}
+function saudacao(){
+  const h = new Date().getHours();
+  if(h < 12) return 'Bom dia';
+  if(h < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+// mantém nome composto inteiro ("Maria Eduarda"), encurta só se for comprido demais
+function nomeCurto(){
+  const n = (lerNome() || '').trim();
+  if(!n) return 'Campeã';
+  return n.length <= 18 ? n : n.split(/\s+/)[0];
 }
 function provaDesbloqueada(){
   const d = resumoDesempenho();
@@ -262,6 +295,10 @@ function encerrar(porTempo){
   state.encerradaPorTempo = !!porTempo;
   state.salva = true;
   const r = calcularResultado();
+  // compara com as tentativas anteriores do mesmo modo, antes de gravar esta
+  const anteriores = historicoCompleto().filter(h => (h.modo || 'treino') === state.modo);
+  state.recorde = anteriores.length > 0 &&
+    (r.acertos / r.total) > Math.max(...anteriores.map(h => h.acertos / h.total));
   salvarHistorico({
     nome: lerNome(),
     modo: state.modo,
@@ -362,6 +399,52 @@ function renderContagem(){
   return `<div class="contagem">📅 <strong>Faltam ${dias} dias</strong> para a prova de verdade · 27/08</div>`;
 }
 
+function renderProgresso(historico){
+  if(!historico.length) return '';
+  const d = resumoDesempenho();
+  const ultimo = historico[historico.length-1];
+  const barras = historico.slice(-8).map(r => {
+    const pct = Math.round(r.acertos / r.total * 100);
+    // escala a partir de 50%: entre 70 e 100 de acerto a diferença some numa escala de 0 a 100
+    const altura = Math.min(100, Math.max(14, (pct - 50) * 2));
+    const data = new Date(r.data).toLocaleDateString('pt-BR');
+    return `<span class="spark-barra${pct === 100 ? ' cheia' : ''}" style="height:${altura}%"
+      title="${data} · ${r.acertos}/${r.total}"></span>`;
+  }).join('');
+
+  return `
+    <div class="progresso">
+      <div class="progresso-topo">
+        <span class="progresso-label">Seus últimos resultados</span>
+        <span class="progresso-media">média ${numeroBonito(d.media)}</span>
+      </div>
+      <div class="spark">${barras}</div>
+      <p class="progresso-nota">Da última vez você fez <strong>${ultimo.acertos}/${ultimo.total}</strong>${ultimo.modo === 'prova' ? ' no Modo Prova' : ''}.</p>
+    </div>`;
+}
+
+function renderConquistas(){
+  const d = resumoDesempenho();
+  const ganhas = CONQUISTAS.filter(c => c.ganhou(d));
+  if(!ganhas.length) return '';
+  const itens = CONQUISTAS.map(c => {
+    const tem = c.ganhou(d);
+    return `
+      <div class="conquista${tem ? ' ganha' : ''}" title="${tem ? c.nome : c.comoGanha}">
+        <span class="conquista-icone">${tem ? c.icone : '🔒'}</span>
+        <span class="conquista-nome">${tem ? c.nome : c.comoGanha}</span>
+      </div>`;
+  }).join('');
+  const faltam = CONQUISTAS.length - ganhas.length;
+
+  return `
+    <div class="painel">
+      <p class="painel-titulo">SUAS CONQUISTAS · ${ganhas.length} DE ${CONQUISTAS.length}</p>
+      <p class="painel-nota">${faltam ? (faltam === 1 ? 'Falta 1, e ela está no Modo Prova.' : `Faltam ${faltam}, e elas estão no Modo Prova.`) : 'Você pegou todas. 👑'}</p>
+      <div class="conquistas">${itens}</div>
+    </div>`;
+}
+
 function renderCardProva(){
   const d = resumoDesempenho();
   const specs = `
@@ -416,12 +499,6 @@ function renderInicio(){
     ? `<p class="lead">Que orgulho! Chegar até a Fase 2 já mostra o quanto você entende de leitura. Esse treino foi feito especialmente pra você, com carinho do seu tio.</p>`
     : '';
 
-  const ultimoHtml = ultimo ? `
-    <div class="ultimo-resultado">
-      <span class="ultimo-label">Última vez${ultimo.modo === 'prova' ? ' · Modo Prova' : ''}</span>
-      <span class="ultimo-valor">${ultimo.acertos}/${ultimo.total} acertos</span>
-    </div>` : '';
-
   const dicasHtml = primeiraVez ? `
     <div class="dicas-compactas">
       <p class="dicas-titulo">Antes de começar, um resuminho de estratégia:</p>
@@ -433,10 +510,11 @@ function renderInicio(){
   return `
     <div class="tela">
       <p class="eyebrow">Treino OLISP · Nível 1 · 6º e 7º anos</p>
-      <h1>Oi${estreante ? '' : ' de novo'}, ${nome}! 👋</h1>
+      <h1>${estreante ? 'Oi' : saudacao()}, ${nome}! 👋</h1>
       ${boasVindas}
       ${renderContagem()}
-      ${ultimoHtml}
+      ${renderProgresso(historico)}
+      ${renderConquistas()}
 
       ${renderCardProva()}
 
@@ -449,6 +527,11 @@ function renderInicio(){
       ${dicasHtml}
       <button class="link-editar" data-action="ir-dicas">🧠 ${primeiraVez ? 'Ver as dicas com calma' : 'Rever as dicas rapidinho'}</button>
       <button class="link-editar" data-action="editar-personalizacao">✏️ Trocar nome</button>
+
+      <div class="recado">
+        <span class="recado-icone">💜</span>
+        <p class="recado-texto">${RECADO_DO_TIO.replace('{nome}', escapeHtml(nomeCurto()))}</p>
+      </div>
       <p class="rodape-nota">Feito com carinho para a Maria Eduarda. Todos os textos são originais, escritos para treinar. Sem relação oficial com a SEDUC-SP.</p>
     </div>`;
 }
@@ -558,6 +641,15 @@ function renderQuizTreino(){
     </div>`;
 }
 
+// explica por que o mesmo texto reaparece: são várias perguntas sobre ele
+function renderContextoPergunta(){
+  const alvo = state.perguntas[state.current].textoIndex;
+  const doTexto = state.perguntas.filter(q => q.textoIndex === alvo);
+  if(doTexto.length < 2) return '';
+  const posicao = doTexto.indexOf(state.perguntas[state.current]) + 1;
+  return `<p class="pergunta-contexto">Pergunta ${posicao} de ${doTexto.length} sobre este texto</p>`;
+}
+
 function renderGradeQuestoes(){
   return `<div class="grade">${state.perguntas.map((_,i)=>{
     const feita = state.marcadas[i] !== null;
@@ -602,6 +694,7 @@ function renderQuizProva(){
       ${renderTextoCard(texto)}
 
       <div class="pergunta-box">
+        ${renderContextoPergunta()}
         <p class="pergunta-enunciado">${q.enunciado}</p>
         <div class="opcoes">${opcoesHtml}</div>
       </div>
@@ -686,10 +779,13 @@ function renderGabarito(){
       </details>`;
   }).join('');
 
+  const erros = state.perguntas.filter((q,i) => state.marcadas[i] !== q.correta).length;
+
   return `
     <div class="painel">
       <p class="painel-titulo">GABARITO COMENTADO</p>
       <p class="painel-nota">Toca em cada questão pra abrir a explicação. Vale mais que a nota.</p>
+      ${erros ? `<button class="btn btn-secondary btn-menor" data-action="abrir-erros">Abrir só o que errei (${erros})</button>` : ''}
       ${itens}
     </div>`;
 }
@@ -717,11 +813,16 @@ function renderResultado(){
       ${historico.slice(-6).reverse().map(h=>`<p class="historico-item">${new Date(h.data).toLocaleDateString('pt-BR')} · ${h.acertos}/${h.total} acertos${h.modo === 'prova' ? ' · Modo Prova' : ''}</p>`).join('')}
     </div>` : '';
 
+  const recordeHtml = state.recorde
+    ? `<div class="recorde">🏆 <strong>Recorde novo!</strong> Você nunca tinha ido tão bem${ehProva ? ' no Modo Prova' : ''}.</div>`
+    : '';
+
   return `
     <div class="tela">
       <p class="eyebrow">${ehProva ? 'Resultado do Modo Prova' : 'Resultado'}</p>
-      <h1>${msg.emoji} Você acertou ${acertos} de ${total}!</h1>
+      <h1>${msg.emoji} ${escapeHtml(nomeCurto())}, você acertou ${acertos} de ${total}!</h1>
       <p class="lead">${msg.texto}</p>
+      ${recordeHtml}
 
       <div class="genero-breakdown">${breakdownHtml}</div>
       ${tempoHtml}
@@ -744,6 +845,7 @@ function renderResultado(){
 /* ------------------------------------------------------------------- runtime */
 
 let chaveTela = '';
+let textoAnterior = null;
 
 function render(){
   if(state.screen === 'personalizar')   app.innerHTML = renderPersonalizar();
@@ -757,8 +859,14 @@ function render(){
   // rola pro topo só quando muda de tela ou de questão: marcar resposta não deve mexer na página
   const chave = state.screen + '|' + state.current;
   if(chave !== chaveTela){
-    window.scrollTo({top:0, behavior:'smooth'});
+    const q = state.screen === 'quiz' ? state.perguntas[state.current] : null;
+    const alvo = q && textoAnterior === q.textoIndex ? document.querySelector('.pergunta-box') : null;
+    // texto repetido: leva direto à pergunta, sem obrigar a rolar o texto todo de novo
+    // (posição calculada na mão porque o cronômetro fixo cobriria o topo da pergunta)
+    const destino = alvo ? Math.max(0, alvo.getBoundingClientRect().top + window.scrollY - 76) : 0;
+    window.scrollTo({top:destino, behavior:'smooth'});
     chaveTela = chave;
+    textoAnterior = q ? q.textoIndex : null;
   }
 }
 
@@ -806,6 +914,14 @@ app.addEventListener('click', (e)=>{
   } else if(action === 'salvar-personalizacao'){
     salvarNome((state.nomeTemp || '').trim() || 'Campeã');
     state.screen = 'inicio';
+  } else if(action === 'abrir-erros'){
+    const abrindo = el.dataset.estado !== 'aberto';
+    document.querySelectorAll('.gab-item').forEach(item => {
+      item.open = abrindo && item.classList.contains('gab-erro');
+    });
+    el.dataset.estado = abrindo ? 'aberto' : 'fechado';
+    el.textContent = abrindo ? 'Fechar as explicações' : 'Abrir só o que errei';
+    return;
   } else if(action === 'compartilhar-imagem'){
     compartilharImagem();
     return;

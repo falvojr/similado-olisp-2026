@@ -16,7 +16,8 @@
     --shadow:0 6px 24px rgba(42,37,69,.09);
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;overflow-x:hidden;}
+  /* clip em vez de hidden: hidden cria um contexto de rolagem e quebra o position:sticky do cronômetro */
+  html,body{margin:0;padding:0;overflow-x:clip;}
   body{
     background:var(--paper);
     color:var(--ink);
@@ -53,6 +54,7 @@
   }
   .btn:active{transform:scale(.98);}
   .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+  .btn-menor{min-height:44px;font-size:.9rem;margin-bottom:14px;}
   .btn-primary{background:var(--ink);color:var(--paper);box-shadow:var(--shadow);}
   .btn-secondary{background:var(--paper-alt);color:var(--ink);border:2px solid var(--ink);}
   .link-editar{background:none;border:none;color:var(--accent);text-decoration:underline;
@@ -75,13 +77,43 @@
   .dicas-lista-compacta li{padding:11px 16px;font-size:.94rem;border-bottom:1px solid var(--line);}
   .dicas-lista-compacta li:last-child{border-bottom:none;}
 
-  .ultimo-resultado{
-    display:flex;justify-content:space-between;align-items:center;
+  .progresso{
     background:var(--paper-alt);border-radius:14px;box-shadow:var(--shadow);
-    padding:14px 18px;margin:16px 0 22px;
+    padding:14px 18px;margin:0 0 16px;
   }
-  .ultimo-label{font-family:'Space Grotesk',sans-serif;font-size:.82rem;color:var(--ink-soft);}
-  .ultimo-valor{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem;color:var(--accent);}
+  .progresso-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;}
+  .progresso-label{font-family:'Space Grotesk',sans-serif;font-size:.8rem;color:var(--ink-soft);}
+  .progresso-media{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;color:var(--accent);}
+  .spark{display:flex;align-items:flex-end;gap:5px;height:52px;}
+  .spark-barra{flex:1;min-height:6px;background:#C9B4EC;border-radius:4px 4px 2px 2px;}
+  .spark-barra:last-child{background:var(--accent);}
+  .spark-barra.cheia{background:var(--leaf);}
+  .progresso-nota{font-size:.85rem;color:var(--ink-soft);margin:10px 0 0;}
+
+  .conquistas{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:9px;}
+  .conquista{
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+    padding:12px 6px;border-radius:12px;background:var(--paper);
+    border:1px solid var(--line);opacity:.55;
+  }
+  .conquista.ganha{opacity:1;background:var(--accent-bg);border-color:var(--accent);}
+  .conquista-icone{font-size:1.5rem;line-height:1;}
+  .conquista-nome{
+    font-family:'Space Grotesk',sans-serif;font-size:.68rem;line-height:1.3;color:var(--ink-soft);
+  }
+  .conquista.ganha .conquista-nome{color:var(--ink);font-weight:600;}
+
+  .recado{
+    display:flex;gap:12px;align-items:flex-start;background:var(--violet-bg);
+    border-radius:14px;padding:15px 17px;margin:24px 0 0;
+  }
+  .recado-icone{font-size:1.15rem;flex-shrink:0;line-height:1.6;}
+  .recado-texto{font-size:.92rem;font-style:italic;margin:0;}
+
+  .recorde{
+    background:var(--leaf-bg);border-left:4px solid var(--leaf);border-radius:12px;
+    padding:13px 16px;margin:0 0 16px;font-size:.94rem;
+  }
 
   .input-nome{
     width:100%;font-family:'Atkinson Hyperlegible',sans-serif;font-size:1.1rem;
@@ -131,7 +163,10 @@
   .text-card.genero-fabula .kicker{color:var(--violet);}
   .text-card.genero-fabula .fala{color:var(--violet);font-style:italic;}
 
-  .pergunta-box{margin-bottom:10px;}
+  .pergunta-box{margin-bottom:10px;scroll-margin-top:76px;}
+  .pergunta-contexto{
+    font-family:'Space Grotesk',sans-serif;font-size:.76rem;color:var(--ink-soft);margin:0 0 8px;
+  }
   .pergunta-enunciado{font-size:1.05rem;font-weight:700;margin-bottom:16px;}
   .opcoes{display:flex;flex-direction:column;}
   .opcao{
@@ -252,7 +287,7 @@
   .navegador summary::before{content:'▸ ';}
   .navegador[open] summary::before{content:'▾ ';}
   .navegador[open] summary{margin-bottom:12px;}
-  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;margin-bottom:12px;}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin-bottom:12px;}
   .grade-num{
     aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:var(--paper-alt);
     font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.86rem;
