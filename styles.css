@@ -8,6 +8,8 @@
     --violet:#7C4FC9;    --violet-bg:#F0E9FB;
     --gold:#A66E1E;      --gold-bg:#FBF0DC;
     --leaf:#2F8C52;      --leaf-bg:#E4F3E7;
+    --rose:#B23A63;      --rose-bg:#FBE8EF;
+    --blue:#2A5FA8;      --blue-bg:#E6EDF9;
     --accent:#7C4FC9;    --accent-bg:#F0E9FB;
     --line:#E3DFF0;
     --radius:18px;
@@ -182,3 +184,247 @@
   .cartao-share-item{display:flex;justify-content:space-between;padding:14px 0;font-size:20px;color:#2A2545;border-bottom:1px solid #E3DFF0;}
   .cartao-share-item:last-child{border-bottom:none;}
   .cartao-share-rodape{font-family:'Space Grotesk',sans-serif;font-size:15px;color:#6B6488;letter-spacing:.5px;margin:0;}
+
+  /* ------------------------------------------------ tela inicial: modos e contagem */
+
+  .contagem{
+    display:flex;align-items:center;gap:8px;background:var(--gold-bg);
+    border-radius:12px;padding:11px 15px;margin:0 0 18px;font-size:.92rem;
+  }
+  .modo-card{
+    background:var(--paper-alt);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px 20px 22px;margin:16px 0;
+  }
+  .modo-card.destaque{
+    border:2px solid var(--accent);box-shadow:0 10px 30px rgba(124,79,201,.18);
+    background:linear-gradient(180deg,var(--accent-bg) 0%,var(--paper-alt) 42%);
+  }
+  .modo-card.bloqueado{opacity:.72;}
+  .modo-selo{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.72rem;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;
+  }
+  h2.modo-nome{font-size:1.32rem;margin:0 0 8px;}
+  .modo-descricao{font-size:.95rem;margin:0 0 14px;}
+  .modo-specs{list-style:none;margin:0 0 14px;padding:0;}
+  .modo-specs li{font-size:.92rem;padding:6px 0;border-bottom:1px solid var(--line);}
+  .modo-specs li:last-child{border-bottom:none;}
+  .desbloqueio{background:var(--leaf-bg);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+  .desbloqueio-titulo{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.68rem;
+    letter-spacing:.1em;color:var(--leaf);margin:0 0 5px;
+  }
+  .desbloqueio-texto{font-size:.9rem;margin:0;}
+  .modo-card.bloqueado .desbloqueio{background:var(--paper);}
+  .modo-card.bloqueado .desbloqueio-titulo{color:var(--ink-soft);}
+
+  /* --------------------------------------------------- modo prova: topo e navegação */
+
+  .prova-topo{
+    position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;
+    align-items:center;gap:10px;background:var(--paper);padding:10px 0;margin:-10px 0 14px;
+  }
+  .prova-tag{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.72rem;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
+    background:var(--accent-bg);padding:6px 11px;border-radius:20px;
+  }
+  .cronometro{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;
+    font-variant-numeric:tabular-nums;background:var(--paper-alt);
+    border:2px solid var(--line);border-radius:20px;padding:5px 13px;white-space:nowrap;
+  }
+  .cronometro.atencao{color:var(--gold);border-color:var(--gold);background:var(--gold-bg);}
+  .cronometro.urgente{color:var(--coral);border-color:var(--coral);background:var(--coral-bg);
+    animation:pulsar 1s ease-in-out infinite;}
+  @keyframes pulsar{50%{opacity:.5;}}
+  @media (prefers-reduced-motion:reduce){ .cronometro.urgente{animation:none;} }
+
+  .navegador{
+    background:var(--paper-alt);border-radius:14px;box-shadow:var(--shadow);
+    padding:13px 16px;margin-bottom:16px;
+  }
+  .navegador summary{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.86rem;
+    color:var(--accent);cursor:pointer;list-style:none;
+  }
+  .navegador summary::-webkit-details-marker{display:none;}
+  .navegador summary::before{content:'▸ ';}
+  .navegador[open] summary::before{content:'▾ ';}
+  .navegador[open] summary{margin-bottom:12px;}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;margin-bottom:12px;}
+  .grade-num{
+    aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:var(--paper-alt);
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.86rem;
+    color:var(--ink-soft);cursor:pointer;
+  }
+  .grade-num.feita{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);}
+  .grade-num.atual{border-color:var(--ink);color:var(--ink);}
+  .grade-num:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+
+  .prova-nav{display:flex;gap:10px;margin-top:8px;}
+  .prova-nav .btn{margin-top:0;}
+  .btn:disabled{opacity:.4;cursor:default;}
+  .opcao.escolhida{border-color:var(--accent);background:var(--accent-bg);}
+  .opcao.escolhida .letra{background:var(--accent);color:#fff;}
+
+  /* ------------------------------------------ resultado: habilidades e gabarito */
+
+  .painel{
+    background:var(--paper-alt);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px 20px;margin:18px 0;
+  }
+  .painel-titulo{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.74rem;
+    letter-spacing:.1em;color:var(--ink-soft);margin:0 0 4px;
+  }
+  .painel-nota{font-size:.82rem;color:var(--ink-soft);margin:0 0 14px;}
+
+  .hab-item{margin-bottom:13px;}
+  .hab-item:last-child{margin-bottom:0;}
+  .hab-topo{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:5px;}
+  .hab-topo strong{font-family:'Space Grotesk',sans-serif;}
+  .hab-track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;}
+  .hab-fill{height:100%;border-radius:4px;}
+  .hab-fill.bom{background:var(--leaf);}
+  .hab-fill.medio{background:var(--gold);}
+  .hab-fill.fraco{background:var(--coral);}
+
+  .gab-item{
+    border-radius:12px;border:1px solid var(--line);background:var(--paper);
+    padding:11px 13px;margin-bottom:8px;
+  }
+  .gab-item.gab-erro{border-color:var(--gold);background:var(--gold-bg);}
+  .gab-item summary{
+    display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:.88rem;
+  }
+  .gab-item summary::-webkit-details-marker{display:none;}
+  .gab-item summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+  .gab-num{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;flex-shrink:0;
+    width:26px;height:26px;border-radius:50%;background:var(--paper-alt);
+    display:flex;align-items:center;justify-content:center;font-size:.8rem;
+  }
+  .gab-hab{font-family:'Space Grotesk',sans-serif;font-size:.79rem;color:var(--ink-soft);}
+  .gab-enunciado{font-weight:700;font-size:.93rem;margin:12px 0 9px;}
+  .gab-linha{font-size:.9rem;margin:0 0 5px;}
+  .gab-certa{color:var(--leaf);font-weight:700;}
+  .gab-comentario{
+    font-size:.9rem;margin:10px 0 2px;padding-top:10px;border-top:1px solid var(--line);
+  }
+
+  /* ------------------------------------------------------ gêneros do modo prova */
+
+  .text-fonte{
+    font-size:.76rem;font-style:italic;color:var(--ink-soft);
+    margin:16px 0 0;padding-top:10px;border-top:1px solid var(--line);
+  }
+
+  .text-card.genero-reportagem{border-top:6px solid var(--teal);}
+  .text-card.genero-reportagem .kicker{color:var(--teal);}
+
+  .text-card.genero-cronica{border-left:6px solid var(--rose);}
+  .text-card.genero-cronica .kicker{color:var(--rose);}
+  .text-card.genero-cronica .text-corpo p{font-size:1rem;}
+
+  .text-card.genero-infografico{border-top:6px solid var(--blue);}
+  .text-card.genero-infografico .kicker{color:var(--blue);}
+
+  .text-card.genero-regulamento{border-top:6px solid var(--gold);}
+  .text-card.genero-regulamento .kicker{color:var(--gold);}
+
+  .text-card.genero-verbete{border:2px solid var(--line);}
+  .text-card.genero-verbete .kicker{color:var(--ink-soft);}
+
+  .text-card.genero-carta,.text-card.genero-artigo{
+    background:#FFFDF6;border-left:6px solid var(--coral);
+  }
+  .text-card.genero-carta .kicker,.text-card.genero-artigo .kicker{color:var(--coral);}
+
+  .text-card.genero-poema{background:var(--violet-bg);border-radius:26px 10px 26px 10px;}
+  .text-card.genero-poema .kicker{color:var(--violet);}
+  .text-card.genero-poema .text-titulo{color:var(--violet);}
+
+  .text-card.genero-tirinha{background:var(--gold-bg);}
+  .text-card.genero-tirinha .kicker{color:var(--gold);}
+
+  /* tirinha: empilha no celular, vira três quadros lado a lado em tela maior */
+  .tirinha{display:grid;grid-template-columns:1fr;gap:10px;}
+  @media (min-width:560px){ .tirinha{grid-template-columns:repeat(3,1fr);} }
+  .quadro{
+    position:relative;background:var(--paper-alt);border:2px solid var(--ink);
+    border-radius:12px;padding:26px 13px 14px;display:flex;flex-direction:column;
+    justify-content:space-between;gap:12px;min-height:120px;
+  }
+  .quadro-num{
+    position:absolute;top:6px;left:9px;font-family:'Space Grotesk',sans-serif;
+    font-weight:700;font-size:.7rem;color:var(--ink-soft);
+  }
+  .balao{
+    position:relative;background:var(--paper);border:1.5px solid var(--ink);
+    border-radius:12px;padding:9px 12px;margin:0;font-size:.9rem;line-height:1.4;
+  }
+  .balao::after{
+    content:'';position:absolute;left:18px;bottom:-10px;z-index:0;
+    border-left:8px solid transparent;border-right:8px solid transparent;
+    border-top:10px solid var(--ink);
+  }
+  .balao::before{
+    content:'';position:absolute;left:19.5px;bottom:-6px;z-index:1;
+    border-left:6.5px solid transparent;border-right:6.5px solid transparent;
+    border-top:7px solid var(--paper);
+  }
+  /* rabicho à direita quando quem fala é o personagem da direita do quadro */
+  .balao.direita::after{left:auto;right:18px;}
+  .balao.direita::before{left:auto;right:19.5px;}
+  .quadro-cena{font-size:1.9rem;text-align:center;line-height:1.25;}
+
+  .poema{font-family:'Fraunces',Georgia,serif;font-size:1.02rem;line-height:1.75;}
+  .poema p{margin:0 0 16px;}
+  .poema p:last-child{margin-bottom:0;}
+
+  .info-chamada{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.94rem;
+    color:var(--blue);margin:0 0 12px;
+  }
+  .info-linha{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:10px 0;border-bottom:1px dashed var(--line);
+  }
+  .info-linha:last-of-type{border-bottom:none;}
+  .info-item{font-size:.96rem;}
+  .info-valor{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--blue);white-space:nowrap;
+  }
+  .info-fecho{
+    margin:14px 0 0;padding:12px 14px;background:var(--blue-bg);border-radius:12px;
+    font-size:.93rem;font-weight:700;
+  }
+
+  .carta p{font-size:.97rem;margin:0 0 11px;}
+  .carta-secao{
+    font-family:'Space Grotesk',sans-serif;font-size:.72rem;letter-spacing:.09em;
+    text-transform:uppercase;color:var(--ink-soft);
+    border-bottom:1px solid var(--line);padding-bottom:9px;
+  }
+  .carta-assinatura{text-align:right;font-style:italic;color:var(--ink-soft);margin-bottom:0;}
+
+  .verbete{font-size:.95rem;}
+  .verbete-cabeca{
+    font-family:'Fraunces',Georgia,serif;font-size:1.15rem;font-weight:700;margin:0 0 12px;
+  }
+  .verbete-classe{
+    font-family:'Atkinson Hyperlegible',sans-serif;font-size:.8rem;font-weight:400;
+    font-style:italic;color:var(--ink-soft);
+  }
+  .verbete-acepcao{margin:0 0 10px;}
+  .verbete-acepcao em{color:var(--ink-soft);}
+  .verbete-marca{font-size:.8rem;font-style:italic;color:var(--gold);}
+
+  .regulamento-titulo{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.76rem;
+    letter-spacing:.12em;color:var(--gold);margin:0 0 12px;
+  }
+  .regulamento-lista{margin:0;padding-left:22px;}
+  .regulamento-lista li{font-size:.95rem;margin-bottom:10px;}
+  .regulamento-lista li:last-child{margin-bottom:0;}
