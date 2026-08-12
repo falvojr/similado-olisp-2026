@@ -383,7 +383,7 @@ const app = document.getElementById('app');
 
 function renderPersonalizar(){
   return `
-    <div class="tela">
+    <div class="tela tela-simples">
       <p class="eyebrow">Antes de começar</p>
       <h1>Como posso te chamar? 😊</h1>
       <input type="text" id="input-nome" class="input-nome" value="${escapeHtml(state.nomeTemp)}" placeholder="Seu nome ou apelido" maxlength="30">
@@ -499,6 +499,9 @@ function renderInicio(){
     ? `<p class="lead">Que orgulho! Chegar até a Fase 2 já mostra o quanto você entende de leitura. Esse treino foi feito especialmente pra você, com carinho do seu tio.</p>`
     : '';
 
+  const progressoHtml = renderProgresso(historico);
+  const conquistasHtml = renderConquistas();
+
   const dicasHtml = primeiraVez ? `
     <div class="dicas-compactas">
       <p class="dicas-titulo">Antes de começar, um resuminho de estratégia:</p>
@@ -513,20 +516,24 @@ function renderInicio(){
       <h1>${estreante ? 'Oi' : saudacao()}, ${nome}! 👋</h1>
       ${boasVindas}
       ${renderContagem()}
-      ${renderProgresso(historico)}
-      ${renderConquistas()}
-
-      ${renderCardProva()}
-
-      <div class="modo-card">
-        <h2 class="modo-nome">💪 Treino rápido</h2>
-        <p class="modo-descricao">3 textos, 10 questões e uma explicação logo depois de cada resposta. Bom pra aquecer, revisar um gênero ou treinar sem pressa.</p>
-        <button class="btn btn-secondary" data-action="iniciar-treino">Fazer um treino rápido</button>
+      <div class="${progressoHtml && conquistasHtml ? 'duas-colunas' : ''}">
+        ${progressoHtml}
+        ${conquistasHtml}
       </div>
 
-      ${dicasHtml}
-      <button class="link-editar" data-action="ir-dicas">🧠 ${primeiraVez ? 'Ver as dicas com calma' : 'Rever as dicas rapidinho'}</button>
-      <button class="link-editar" data-action="editar-personalizacao">✏️ Trocar nome</button>
+      <div class="duas-colunas">
+        ${renderCardProva()}
+        <div>
+          <div class="modo-card">
+            <h2 class="modo-nome">💪 Treino rápido</h2>
+            <p class="modo-descricao">3 textos, 10 questões e uma explicação logo depois de cada resposta. Bom pra aquecer, revisar um gênero ou treinar sem pressa.</p>
+            <button class="btn btn-secondary" data-action="iniciar-treino">Fazer um treino rápido</button>
+          </div>
+          ${dicasHtml}
+          <button class="link-editar" data-action="ir-dicas">🧠 ${primeiraVez ? 'Ver as dicas com calma' : 'Rever as dicas rapidinho'}</button>
+          <button class="link-editar" data-action="editar-personalizacao">✏️ Trocar nome</button>
+        </div>
+      </div>
 
       <div class="recado">
         <span class="recado-icone">💜</span>
@@ -538,7 +545,7 @@ function renderInicio(){
 
 function renderDicas(){
   return `
-    <div class="tela">
+    <div class="tela tela-simples">
       <p class="eyebrow">Revisão rápida</p>
       <h1>Relembrando a estratégia 🧠</h1>
       <div class="lista-dicas">
@@ -555,7 +562,7 @@ function renderDicas(){
 
 function renderBriefing(){
   return `
-    <div class="tela">
+    <div class="tela tela-simples">
       <p class="eyebrow">Modo Prova · Nível 1</p>
       <h1>Como funciona 🚀</h1>
       <p class="lead">Daqui pra frente é igualzinho ao dia 27. Lê as regras com calma antes de começar.</p>
@@ -624,19 +631,23 @@ function renderQuizTreino(){
         <p class="progress-label">Questão ${state.current+1} de ${state.perguntas.length}</p>
       </div>
 
-      ${renderTextoCard(texto)}
+      <div class="quiz-corpo">
+        <div class="quiz-texto">${renderTextoCard(texto)}</div>
+        <div class="quiz-pergunta">
+          <div class="pergunta-box">
+            ${renderContextoPergunta()}
+            <p class="pergunta-enunciado">${q.enunciado}</p>
+            <div class="opcoes">${opcoesHtml}</div>
 
-      <div class="pergunta-box">
-        <p class="pergunta-enunciado">${q.enunciado}</p>
-        <div class="opcoes">${opcoesHtml}</div>
-
-        ${respondida ? `
-          <div class="feedback ${acertou?'ok':'tente'}" aria-live="polite">
-            <p style="margin:0">${acertou ? '✅ ' + q.certo : '💭 ' + q.errado}</p>
+            ${respondida ? `
+              <div class="feedback ${acertou?'ok':'tente'}" aria-live="polite">
+                <p style="margin:0">${acertou ? '✅ ' + q.certo : '💭 ' + q.errado}</p>
+              </div>
+              <button class="btn btn-primary" data-action="proxima">
+                ${state.current === state.perguntas.length-1 ? 'Ver resultado 🎉' : 'Próxima pergunta →'}
+              </button>` : ''}
           </div>
-          <button class="btn btn-primary" data-action="proxima">
-            ${state.current === state.perguntas.length-1 ? 'Ver resultado 🎉' : 'Próxima pergunta →'}
-          </button>` : ''}
+        </div>
       </div>
     </div>`;
 }
@@ -691,17 +702,20 @@ function renderQuizProva(){
         <button class="btn btn-secondary" data-action="pedir-entrega">Revisar e entregar ✓</button>
       </details>
 
-      ${renderTextoCard(texto)}
+      <div class="quiz-corpo">
+        <div class="quiz-texto">${renderTextoCard(texto)}</div>
+        <div class="quiz-pergunta">
+          <div class="pergunta-box">
+            ${renderContextoPergunta()}
+            <p class="pergunta-enunciado">${q.enunciado}</p>
+            <div class="opcoes">${opcoesHtml}</div>
+          </div>
 
-      <div class="pergunta-box">
-        ${renderContextoPergunta()}
-        <p class="pergunta-enunciado">${q.enunciado}</p>
-        <div class="opcoes">${opcoesHtml}</div>
-      </div>
-
-      <div class="prova-nav">
-        <button class="btn btn-secondary" data-action="anterior" ${state.current === 0 ? 'disabled' : ''}>← Anterior</button>
-        <button class="btn btn-primary" data-action="${ultima ? 'pedir-entrega' : 'proxima'}">${ultima ? 'Revisar e entregar ✓' : 'Próxima →'}</button>
+          <div class="prova-nav">
+            <button class="btn btn-secondary" data-action="anterior" ${state.current === 0 ? 'disabled' : ''}>← Anterior</button>
+            <button class="btn btn-primary" data-action="${ultima ? 'pedir-entrega' : 'proxima'}">${ultima ? 'Revisar e entregar ✓' : 'Próxima →'}</button>
+          </div>
+        </div>
       </div>
     </div>`;
 }
@@ -721,7 +735,7 @@ function renderConfirmarEntrega(){
     : `<div class="feedback ok"><p style="margin:0">✅ Você respondeu todas as ${total} questões. Pode entregar tranquila.</p></div>`;
 
   return `
-    <div class="tela">
+    <div class="tela tela-simples">
       <div class="prova-topo">
         <span class="prova-tag">🚀 Modo Prova</span>
         <span id="cronometro" class="cronometro">⏱️ ${formatarCronometro(segundosRestantes())}</span>
@@ -824,10 +838,14 @@ function renderResultado(){
       <p class="lead">${msg.texto}</p>
       ${recordeHtml}
 
-      <div class="genero-breakdown">${breakdownHtml}</div>
-      ${tempoHtml}
-      ${ehProva ? renderRelatorioHabilidades(porHabilidade) : ''}
-      ${historicoHtml}
+      <div class="${ehProva ? 'duas-colunas' : ''}">
+        <div>
+          <div class="genero-breakdown">${breakdownHtml}</div>
+          ${tempoHtml}
+          ${historicoHtml}
+        </div>
+        ${ehProva ? renderRelatorioHabilidades(porHabilidade) : ''}
+      </div>
       ${ehProva ? renderGabarito() : ''}
 
       <div class="acoes">
@@ -860,7 +878,9 @@ function render(){
   const chave = state.screen + '|' + state.current;
   if(chave !== chaveTela){
     const q = state.screen === 'quiz' ? state.perguntas[state.current] : null;
-    const alvo = q && textoAnterior === q.textoIndex ? document.querySelector('.pergunta-box') : null;
+    // no desktop texto e pergunta ficam lado a lado: não há o que pular
+    const duasColunas = window.matchMedia('(min-width:900px)').matches;
+    const alvo = q && !duasColunas && textoAnterior === q.textoIndex ? document.querySelector('.pergunta-box') : null;
     // texto repetido: leva direto à pergunta, sem obrigar a rolar o texto todo de novo
     // (posição calculada na mão porque o cronômetro fixo cobriria o topo da pergunta)
     const destino = alvo ? Math.max(0, alvo.getBoundingClientRect().top + window.scrollY - 76) : 0;
